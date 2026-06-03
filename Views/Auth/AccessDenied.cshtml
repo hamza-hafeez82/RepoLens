@@ -1,0 +1,14 @@
+@{
+    ViewData["Title"] = "Access Denied";
+}
+
+<div class="container py-5 d-flex align-items-center justify-content-center" style="min-height: 80vh;">
+    <div class="text-center" style="max-width: 460px;">
+        <div class="stat-icon mx-auto mb-4" style="width: 72px; height: 72px; background-color: rgba(239, 68, 68, 0.1); border-color: rgba(239, 68, 68, 0.2); color: var(--accent-red);">
+            <i class="bi bi-shield-slash fs-2"></i>
+        </div>
+        <h2 class="fw-bold text-white mb-3">Access Denied</h2>
+        <p class="text-secondary mb-4">You do not have permission to access this resource. Please log in with an authorized account.</p>
+        <a asp-controller="Home" asp-action="Index" class="btn btn-purple">Return Home</a>
+    </div>
+</div>
