@@ -1,134 +1,113 @@
 @{
-    ViewData["Title"] = "AI Repository Insights";
+    ViewData["Title"] = "RepoLens — AI Repository Analysis";
 }
 
-<div class="position-relative overflow-hidden py-5" style="min-height: 85vh; display: flex; align-items: center;">
-    <!-- Purple Neon Background Glow -->
-    <div class="hero-glow"></div>
-
-    <div class="container position-relative" style="z-index: 10;">
+<!-- Hero -->
+<div class="d-flex align-items-center" style="min-height: 88vh; background: radial-gradient(ellipse at 70% 30%, rgba(124, 58, 237, 0.07) 0%, transparent 60%);">
+    <div class="container py-5">
         <div class="row align-items-center justify-content-between gy-5">
+
+            <!-- Left: Copy -->
             <div class="col-lg-6 text-center text-lg-start">
-                <div class="d-inline-flex align-items-center gap-2 px-3 py-1.5 rounded-pill border mb-4" 
-                     style="background-color: rgba(124, 58, 237, 0.1); border-color: rgba(124, 58, 237, 0.2) !important;">
-                    <span class="badge bg-purple" style="background-color: var(--accent-purple); font-size: 0.75rem;">New</span>
-                    <span class="text-white-50" style="font-size: 0.85rem; font-weight: 500;">Powered by OpenAI gpt-4o-mini</span>
+                <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill border mb-4"
+                     style="border-color: rgba(255,255,255,0.08) !important; background: rgba(255,255,255,0.02);">
+                    <img src="/images/logo.png" alt="RepoLens" style="height: 16px;" />
+                    <span class="text-white-50" style="font-size: 0.78rem; font-weight: 500; letter-spacing: 0.8px; text-transform: uppercase;">AI Repository Intelligence</span>
                 </div>
-                
-                <h1 class="display-4 fw-bold text-white mb-3" style="letter-spacing: -1.5px; line-height: 1.15;">
-                    Understand any codebase in <span class="bg-gradient" style="background: linear-gradient(135deg, #A78BFA, #C084FC); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">seconds</span>
+
+                <h1 class="fw-bold text-white mb-4" style="font-size: clamp(2.2rem, 5vw, 3.2rem); letter-spacing: -1.5px; line-height: 1.15;">
+                    Understand any codebase<br>
+                    <span style="background: linear-gradient(90deg, #A78BFA, #C084FC); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">in under a minute</span>
                 </h1>
-                
-                <p class="fs-5 text-secondary mb-5" style="max-width: 540px; line-height: 1.6;">
-                    RepoLens analyzes GitHub repository metadata, language profiles, and README architecture to generate comprehensive AI-driven explanations.
+
+                <p class="text-secondary mb-5" style="font-size: 1.1rem; max-width: 500px; line-height: 1.65;">
+                    Paste a GitHub repository link and get a clear, plain-language breakdown of what it does, how it's built, and who it's for.
                 </p>
-                
+
                 <div class="d-flex flex-column flex-sm-row justify-content-center justify-content-lg-start gap-3">
                     @if (User.Identity?.IsAuthenticated == true)
                     {
-                        <a asp-controller="Dashboard" asp-action="Index" class="btn btn-purple btn-lg px-5 py-3">
-                            Go to Dashboard <i class="bi bi-arrow-right ms-2"></i>
+                        <a asp-controller="Analysis" asp-action="Analyze" class="btn btn-purple btn-lg px-5 py-3">
+                            Analyze a Repository <i class="bi bi-arrow-right ms-2"></i>
                         </a>
                     }
                     else
                     {
                         <a asp-controller="Auth" asp-action="Register" class="btn btn-purple btn-lg px-5 py-3">
-                            Start Analyzing Free
+                            Get Started Free
                         </a>
-                        <a asp-controller="Auth" asp-action="Login" class="btn btn-outline-purple btn-lg px-5 py-3">
+                        <a asp-controller="Auth" asp-action="Login" class="btn btn-lg px-5 py-3"
+                           style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); color: white; border-radius: 10px; font-weight: 600;">
                             Sign In
                         </a>
                     }
                 </div>
             </div>
-            
+
+            <!-- Right: Preview Card -->
             <div class="col-lg-5">
-                <!-- Visual Mockup Card -->
-                <div class="lens-card p-4 p-md-5" style="border-color: rgba(124, 58, 237, 0.25);">
-                    <div class="d-flex align-items-center justify-content-between mb-4 border-bottom pb-3" style="border-color: var(--border-color) !important;">
+                <div class="lens-card p-4" style="background: #0F0E1A; border-color: rgba(255,255,255,0.06); box-shadow: 0 20px 60px rgba(0,0,0,0.5);">
+                    <!-- Card Header -->
+                    <div class="d-flex align-items-center justify-content-between mb-4 pb-3 border-bottom" style="border-color: rgba(255,255,255,0.05) !important;">
                         <div class="d-flex align-items-center gap-2">
-                            <i class="bi bi-github text-white fs-4"></i>
-                            <span class="fw-bold text-white">facebook/react</span>
+                            <i class="bi bi-github text-white" style="font-size: 1.1rem;"></i>
+                            <span class="text-white fw-semibold" style="font-size: 0.9rem;">InsForge / InsForge</span>
                         </div>
-                        <span class="badge-difficulty-beginner">Beginner</span>
+                        <span class="badge-difficulty-intermediate" style="font-size: 0.72rem;">Intermediate</span>
                     </div>
 
-                    <div class="mb-4">
-                        <div class="text-secondary small mb-2 text-uppercase fw-semibold" style="letter-spacing: 1px;">Project Summary</div>
-                        <p class="text-white-50 small mb-0" style="line-height: 1.5;">
-                            A declarative, efficient, and flexible JavaScript library for building user interfaces. It lets you compose complex UIs from small and isolated pieces of code called components.
-                        </p>
-                    </div>
+                    <!-- Summary -->
+                    <p class="text-white-50 mb-4" style="font-size: 0.85rem; line-height: 1.6;">
+                        A self-hosted coding agent platform using MCP and CLI interfaces, built on a PostgreSQL backend with S3-compatible storage and multi-LLM support.
+                    </p>
 
-                    <div class="row g-3 mb-4">
-                        <div class="col-6">
-                            <div class="p-3 rounded border text-center" style="background-color: var(--bg-main); border-color: var(--border-color) !important;">
-                                <div class="text-secondary small text-uppercase" style="font-size: 0.75rem;">Complexity</div>
-                                <div class="fs-4 fw-bold text-white mt-1">7 / 10</div>
+                    <!-- Stats Row -->
+                    <div class="row g-2 mb-4">
+                        <div class="col-4">
+                            <div class="text-center rounded p-2" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05);">
+                                <div class="text-secondary" style="font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.5px;">Complexity</div>
+                                <div class="text-white fw-bold mt-1" style="font-size: 1.1rem;">7 / 10</div>
                             </div>
                         </div>
-                        <div class="col-6">
-                            <div class="p-3 rounded border text-center" style="background-color: var(--bg-main); border-color: var(--border-color) !important;">
-                                <div class="text-secondary small text-uppercase" style="font-size: 0.75rem;">Primary Lang</div>
-                                <div class="fs-4 fw-bold mt-1 text-info" style="color: #61DAFB !important;">JavaScript</div>
+                        <div class="col-4">
+                            <div class="text-center rounded p-2" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05);">
+                                <div class="text-secondary" style="font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.5px;">Stars</div>
+                                <div class="text-white fw-bold mt-1" style="font-size: 1.1rem;">10.8k</div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="text-center rounded p-2" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05);">
+                                <div class="text-secondary" style="font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.5px;">Language</div>
+                                <div class="text-white fw-bold mt-1" style="font-size: 1.1rem;">TS</div>
                             </div>
                         </div>
                     </div>
 
-                    <div class="d-flex flex-wrap gap-1.5">
-                        <span class="badge-tech">UI Library</span>
-                        <span class="badge-tech">Virtual DOM</span>
-                        <span class="badge-tech">Component-Based</span>
+                    <!-- Tags -->
+                    <div class="d-flex flex-wrap gap-1">
+                        <span class="badge-tech" style="font-size: 0.7rem; padding: 0.25rem 0.55rem;">MCP Server</span>
+                        <span class="badge-tech" style="font-size: 0.7rem; padding: 0.25rem 0.55rem;">PostgreSQL</span>
+                        <span class="badge-tech" style="font-size: 0.7rem; padding: 0.25rem 0.55rem;">S3 Storage</span>
+                        <span class="badge-tech" style="font-size: 0.7rem; padding: 0.25rem 0.55rem;">Multi-LLM</span>
                     </div>
                 </div>
             </div>
+
         </div>
     </div>
 </div>
 
-<div class="py-5 border-top" style="background-color: var(--bg-sidebar); border-color: var(--border-color) !important;">
-    <div class="container py-4">
-        <div class="text-center mb-5">
-            <h2 class="fw-bold text-white">Designed for modern developers</h2>
-            <p class="text-secondary">Stop reading long README files and raw code to understand a repository structure.</p>
-        </div>
-
-        <div class="row g-4">
-            <div class="col-md-4">
-                <div class="lens-card h-100 p-4">
-                    <div class="stat-icon mb-3">
-                        <i class="bi bi-shield-lock-fill"></i>
-                    </div>
-                    <h5 class="fw-bold text-white mb-2">Supabase Authentication</h5>
-                    <p class="text-secondary small mb-0">
-                        Secure account creation and user authentication powered by Supabase GoTrue Auth services.
-                    </p>
-                </div>
+<!-- Footer -->
+<footer class="border-top py-4" style="border-color: rgba(255,255,255,0.05) !important; background-color: #0C0A14;">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row align-items-center justify-content-between gap-3">
+            <div class="d-flex align-items-center gap-2">
+                <img src="/images/logo.png" alt="RepoLens" style="height: 22px;" />
+                <span class="text-white fw-semibold" style="font-size: 0.9rem;">RepoLens</span>
             </div>
-            
-            <div class="col-md-4">
-                <div class="lens-card h-100 p-4">
-                    <div class="stat-icon mb-3">
-                        <i class="bi bi-git"></i>
-                    </div>
-                    <h5 class="fw-bold text-white mb-2">GitHub REST API</h5>
-                    <p class="text-secondary small mb-0">
-                        Instant extraction of public repository stats, active languages, and README files.
-                    </p>
-                </div>
-            </div>
-            
-            <div class="col-md-4">
-                <div class="lens-card h-100 p-4">
-                    <div class="stat-icon mb-3">
-                        <i class="bi bi-cpu-fill"></i>
-                    </div>
-                    <h5 class="fw-bold text-white mb-2">OpenAI Architect Analysis</h5>
-                    <p class="text-secondary small mb-0">
-                        OpenAI parses code composition and presents a developer-focused architectural summary.
-                    </p>
-                </div>
-            </div>
+            <p class="text-secondary mb-0" style="font-size: 0.82rem;">
+                &copy; @DateTime.Now.Year RepoLens. Built for developers.
+            </p>
         </div>
     </div>
-</div>
+</footer>
