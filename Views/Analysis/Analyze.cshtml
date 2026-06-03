@@ -1,0 +1,193 @@
+@{
+    ViewData["Title"] = "Analyze Repository";
+    var queryRepoUrl = Context.Request.Query["repoUrl"].ToString();
+}
+
+<div class="container-fluid" style="max-width: 700px;">
+    <!-- Page Header -->
+    <div class="mb-5">
+        <h2 class="fw-bold text-white mb-1">Analyze Repository</h2>
+        <p class="text-secondary mb-0">Generate deep AI architectural insights from any public GitHub repository.</p>
+    </div>
+
+    <!-- Form Container -->
+    <div id="formContainer" class="lens-card">
+        <div class="d-flex align-items-center gap-2.5 mb-4">
+            <div class="stat-icon" style="width: 44px; height: 44px; font-size: 1.25rem;">
+                <i class="bi bi-search"></i>
+            </div>
+            <h5 class="fw-bold text-white mb-0">Repository details</h5>
+        </div>
+
+        <div id="errorMessage" class="alert alert-danger border-0 small text-white mb-4 d-none" style="background-color: rgba(239, 68, 68, 0.15); border-left: 3px solid var(--accent-red) !important;">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i> <span id="errorText">Error message</span>
+        </div>
+
+        <form id="analyzeForm">
+            @Html.AntiForgeryToken()
+            <div class="mb-4">
+                <label for="repoUrlInput" class="form-label small text-secondary fw-semibold text-uppercase" style="letter-spacing: 0.5px;">GitHub Repository URL</label>
+                <input id="repoUrlInput" type="url" class="form-control form-control-dark" 
+                       placeholder="https://github.com/facebook/react" 
+                       value="@queryRepoUrl" required />
+                <small class="text-secondary mt-2 d-block" style="font-size: 0.78rem; line-height: 1.4;">
+                    Note: The repository must be public so RepoLens can read its README file and languages configuration.
+                </small>
+            </div>
+
+            <button type="submit" class="btn btn-purple w-100 py-3 d-flex align-items-center justify-content-center gap-2">
+                <i class="bi bi-cpu-fill"></i> Run Analysis
+            </button>
+        </form>
+    </div>
+
+    <!-- Interactive Step Loader Container (Hidden by default) -->
+    <div id="loaderContainer" class="lens-card d-none py-5">
+        <div class="text-center mb-5">
+            <div class="spinner-border text-purple mb-4" style="color: var(--accent-purple-hover) !important; width: 3.5rem; height: 3.5rem;" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <h4 class="fw-bold text-white mb-2">Analyzing Repository</h4>
+            <p class="text-secondary small">This may take 10-15 seconds. Please do not close or reload this page.</p>
+        </div>
+
+        <div class="step-container px-3 px-md-5">
+            <div id="step1" class="step-item">
+                <div class="step-circle">1</div>
+                <div class="step-text text-white">Extracting owner and repository from URL</div>
+            </div>
+            
+            <div id="step2" class="step-item">
+                <div class="step-circle">2</div>
+                <div class="step-text text-white">Fetching metadata from GitHub REST API</div>
+            </div>
+
+            <div id="step3" class="step-item">
+                <div class="step-circle">3</div>
+                <div class="step-text text-white">Extracting and decoding README content</div>
+            </div>
+
+            <div id="step4" class="step-item">
+                <div class="step-circle">4</div>
+                <div class="step-text text-white">Generating AI architectural report via OpenAI</div>
+            </div>
+
+            <div id="step5" class="step-item">
+                <div class="step-circle">5</div>
+                <div class="step-text text-white">Storing analysis record in Supabase Database</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            var currentStep = 1;
+            var simulationInterval = null;
+
+            function setStepActive(stepNum) {
+                $('#step' + stepNum).addClass('active');
+            }
+
+            function setStepCompleted(stepNum) {
+                var step = $('#step' + stepNum);
+                step.removeClass('active').addClass('completed');
+                step.find('.step-circle').html('<i class="bi bi-check-lg"></i>');
+            }
+
+            function resetSteps() {
+                for (var i = 1; i <= 5; i++) {
+                    var step = $('#step' + i);
+                    step.removeClass('active completed');
+                    step.find('.step-circle').text(i);
+                }
+            }
+
+            function showError(message) {
+                $('#loaderContainer').addClass('d-none');
+                $('#formContainer').removeClass('d-none');
+                $('#errorText').text(message);
+                $('#errorMessage').removeClass('d-none');
+                window.scrollTo(0, 0);
+            }
+
+            $('#analyzeForm').on('submit', function(e) {
+                e.preventDefault();
+                var repoUrl = $('#repoUrlInput').val();
+
+                // Hide form, show progress loader
+                $('#formContainer').addClass('d-none');
+                $('#loaderContainer').removeClass('d-none');
+
+                // Reset visuals
+                resetSteps();
+                $('#errorMessage').addClass('d-none');
+
+                currentStep = 1;
+                setStepActive(1);
+
+                // Simulate steps 1-3 sequentially
+                simulationInterval = setInterval(function() {
+                    if (currentStep === 1) {
+                        setStepCompleted(1);
+                        currentStep = 2;
+                        setStepActive(2);
+                    } else if (currentStep === 2) {
+                        setStepCompleted(2);
+                        currentStep = 3;
+                        setStepActive(3);
+                    } else if (currentStep === 3) {
+                        setStepCompleted(3);
+                        currentStep = 4;
+                        setStepActive(4);
+                        clearInterval(simulationInterval);
+                    }
+                }, 1500);
+
+                $.ajax({
+                    url: '@Url.Action("StartAnalysis", "Analysis")',
+                    type: 'POST',
+                    data: {
+                        repoUrl: repoUrl,
+                        __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+                    },
+                    success: function(response) {
+                        if (response.success) {
+                            // Ensure steps 1-3 are marked completed if AJAX returns quickly
+                            clearInterval(simulationInterval);
+                            for (var i = 1; i <= 3; i++) {
+                                setStepCompleted(i);
+                            }
+                            
+                            // Mark OpenAI analysis completed
+                            setStepCompleted(4);
+                            setStepActive(5);
+
+                            // Brief pause, show Supabase save complete, then redirect
+                            setTimeout(function() {
+                                setStepCompleted(5);
+                                setTimeout(function() {
+                                    window.location.href = response.redirectUrl;
+                                }, 600);
+                            }, 800);
+                        } else {
+                            clearInterval(simulationInterval);
+                            showError(response.message);
+                        }
+                    },
+                    error: function() {
+                        clearInterval(simulationInterval);
+                        showError("An unexpected server error occurred during the analysis. Please try again.");
+                    }
+                });
+            });
+
+            // If query parameter was passed, auto-submit the form
+            var autoUrl = '@Html.Raw(System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(queryRepoUrl))';
+            if (autoUrl.trim() !== '') {
+                $('#analyzeForm').submit();
+            }
+        });
+    </script>
+}
