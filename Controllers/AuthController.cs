@@ -42,9 +42,9 @@ namespace RepoLens.Controllers
             }
 
             var authResponse = await _supabaseService.SignInAsync(model.Email, model.Password);
-            if (authResponse == null)
+            if (authResponse == null || !string.IsNullOrEmpty(authResponse.ErrorMessage))
             {
-                model.ErrorMessage = "Invalid email or password. Please try again.";
+                model.ErrorMessage = authResponse?.ErrorMessage ?? "Invalid email or password. Please try again.";
                 return View(model);
             }
 
@@ -78,10 +78,16 @@ namespace RepoLens.Controllers
             }
 
             var authResponse = await _supabaseService.SignUpAsync(model.Email, model.Password, model.Name);
-            if (authResponse == null)
+            if (authResponse == null || !string.IsNullOrEmpty(authResponse.ErrorMessage))
             {
-                model.ErrorMessage = "Registration failed. The email may already be in use, or your password is too weak.";
+                model.ErrorMessage = authResponse?.ErrorMessage ?? "Registration failed. The email may already be in use, or your password is too weak.";
                 return View(model);
+            }
+
+            if (string.IsNullOrEmpty(authResponse.AccessToken))
+            {
+                TempData["SuccessMessage"] = "Registration successful! Please check your email to confirm your account.";
+                return RedirectToAction("Login");
             }
 
             await LocalSignInAsync(authResponse);
@@ -111,14 +117,22 @@ namespace RepoLens.Controllers
 
         private async Task LocalSignInAsync(SupabaseAuthResponse authResponse)
         {
-            var claims = new List<Claim>
-            {
-                new Claim(ClaimTypes.NameIdentifier, authResponse.UserId),
-                new Claim(ClaimTypes.Email, authResponse.Email),
-                new Claim(ClaimTypes.Name, authResponse.Name),
-                new Claim("AccessToken", authResponse.AccessToken),
-                new Claim("RefreshToken", authResponse.RefreshToken)
-            };
+            // Fall back to email if name is empty — prevents IndexOutOfRangeException in views
+            var displayName = !string.IsNullOrWhiteSpace(authResponse.Name)
+                ? authResponse.Name
+                : authResponse.Email;
+
+                            var profile = await _supabaseService.GetOrCreateProfileAsync(authResponse.UserId, displayName);
+                var avatarUrl = profile?.AvatarUrl ?? string.Empty;
+                var claims = new List<Claim>
+                {
+                    new Claim(ClaimTypes.NameIdentifier, authResponse.UserId),
+                    new Claim(ClaimTypes.Email, authResponse.Email),
+                    new Claim(ClaimTypes.Name, displayName),
+                    new Claim("AccessToken", authResponse.AccessToken),
+                    new Claim("RefreshToken", authResponse.RefreshToken),
+                    new Claim("avatar_url", avatarUrl)
+                };
 
             var claimsIdentity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
 
