@@ -68,25 +68,61 @@ namespace RepoLens.Services
                 {
                     var errBody = await response.Content.ReadAsStringAsync();
                     _logger.LogError("Supabase SignUp failed. Status: {Status}, Body: {Body}", response.StatusCode, errBody);
-                    return null;
+                    
+                    string errorMsg = "Registration failed.";
+                    try
+                    {
+                        using var doc = JsonDocument.Parse(errBody);
+                        if (doc.RootElement.TryGetProperty("msg", out var msgProp))
+                        {
+                            errorMsg = msgProp.GetString() ?? errorMsg;
+                        }
+                        else if (doc.RootElement.TryGetProperty("error_description", out var descProp))
+                        {
+                            errorMsg = descProp.GetString() ?? errorMsg;
+                        }
+                    }
+                    catch
+                    {
+                    }
+
+                    return new SupabaseAuthResponse { ErrorMessage = errorMsg };
                 }
 
                 var responseBody = await response.Content.ReadAsStringAsync();
-                var tokenResponse = JsonSerializer.Deserialize<SupabaseTokenResponse>(responseBody);
+                
+                string accessToken = string.Empty;
+                string refreshToken = string.Empty;
+                SupabaseUser? user = null;
 
-                if (tokenResponse?.User == null || string.IsNullOrEmpty(tokenResponse.AccessToken))
+                if (responseBody.Contains("\"access_token\""))
                 {
-                    _logger.LogWarning("Supabase SignUp returned empty token or user metadata.");
+                    var tokenResponse = JsonSerializer.Deserialize<SupabaseTokenResponse>(responseBody);
+                    if (tokenResponse != null)
+                    {
+                        user = tokenResponse.User;
+                        accessToken = tokenResponse.AccessToken;
+                        refreshToken = tokenResponse.RefreshToken;
+                    }
+                }
+                else
+                {
+                    user = JsonSerializer.Deserialize<SupabaseUser>(responseBody);
+                }
+
+                if (user == null)
+                {
+                    _logger.LogWarning("Supabase SignUp returned empty user metadata. Response: {Response}", responseBody);
                     return null;
                 }
 
                 return new SupabaseAuthResponse
                 {
-                    AccessToken = tokenResponse.AccessToken,
-                    RefreshToken = tokenResponse.RefreshToken,
-                    UserId = tokenResponse.User.Id,
-                    Email = tokenResponse.User.Email,
-                    Name = tokenResponse.User.GetName()
+                    AccessToken = accessToken,
+                    RefreshToken = refreshToken,
+                    UserId = user.Id,
+                    Email = user.Email,
+                    Name = user.GetName()
                 };
             }
             catch (Exception ex)
@@ -122,7 +158,25 @@ namespace RepoLens.Services
                 {
                     var errBody = await response.Content.ReadAsStringAsync();
                     _logger.LogError("Supabase SignIn failed. Status: {Status}, Body: {Body}", response.StatusCode, errBody);
-                    return null;
+                    
+                    string errorMsg = "Invalid email or password.";
+                    try
+                    {
+                        using var doc = JsonDocument.Parse(errBody);
+                        if (doc.RootElement.TryGetProperty("msg", out var msgProp))
+                        {
+                            errorMsg = msgProp.GetString() ?? errorMsg;
+                        }
+                        else if (doc.RootElement.TryGetProperty("error_description", out var descProp))
+                        {
+                            errorMsg = descProp.GetString() ?? errorMsg;
+                        }
+                    }
+                    catch
+                    {
+                    }
+
+                    return new SupabaseAuthResponse { ErrorMessage = errorMsg };
                 }
 
                 var responseBody = await response.Content.ReadAsStringAsync();
@@ -260,5 +314,60 @@ namespace RepoLens.Services
                 return null;
             }
         }
+// -----------------------------------------------------------
+        // Profile handling using HttpClient (Supabase REST API)
+        public async Task<Profile?> GetOrCreateProfileAsync(string userId, string displayName, string? avatarUrl = null)
+        {
+            // Try to fetch existing profile
+            var existing = await GetProfileAsync(userId);
+            if (existing != null) return existing;
+
+            var newProfile = new Profile
+            {
+                UserId = Guid.Parse(userId),
+                DisplayName = displayName,
+                AvatarUrl = avatarUrl,
+                CreatedAt = DateTime.UtcNow,
+                UpdatedAt = DateTime.UtcNow
+            };
+
+            var client = CreateClient();
+            var url = $"{_supabaseUrl}/rest/v1/profiles";
+            var payload = JsonSerializer.Serialize(new[] { newProfile }, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase });
+            var content = new StringContent(payload, Encoding.UTF8, "application/json");
+            // Insert returns the inserted row(s)
+            client.DefaultRequestHeaders.Add("Prefer", "return=representation");
+            var response = await client.PostAsync(url, content);
+            if (!response.IsSuccessStatusCode) return null;
+            var respBody = await response.Content.ReadAsStringAsync();
+            var inserted = JsonSerializer.Deserialize<List<Profile>>(respBody, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+            return inserted?.FirstOrDefault();
+        }
+
+        public async Task<Profile?> GetProfileAsync(string userId)
+        {
+            var client = CreateClient();
+            var url = $"{_supabaseUrl}/rest/v1/profiles?user_id=eq.{userId}&select=*";
+            var response = await client.GetAsync(url);
+            if (!response.IsSuccessStatusCode) return null;
+            var respBody = await response.Content.ReadAsStringAsync();
+            var profiles = JsonSerializer.Deserialize<List<Profile>>(respBody, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+            return profiles?.FirstOrDefault();
+        }
+
+        public async Task<bool> UpdateProfileAsync(Profile profile)
+        {
+            var client = CreateClient();
+            var url = $"{_supabaseUrl}/rest/v1/profiles?id=eq.{profile.Id}";
+            var payload = JsonSerializer.Serialize(new[] { profile }, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase });
+            var content = new StringContent(payload, Encoding.UTF8, "application/json");
+            var request = new HttpRequestMessage(HttpMethod.Patch, url)
+            {
+                Content = content
+            };
+            var response = await client.SendAsync(request);
+            return response.IsSuccessStatusCode;
+        }
     }
 }
+
