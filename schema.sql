@@ -28,3 +28,42 @@ CREATE POLICY "Allow insert for owner" ON public."RepositoryAnalyses"
     FOR INSERT
     TO authenticated
     WITH CHECK (auth.uid() = "UserId");
+
+-- Create the Profiles table linked to Supabase auth users
+CREATE TABLE IF NOT EXISTS public."profiles" (
+    "Id" UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    "UserId" UUID NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
+    "display_name" TEXT NOT NULL,
+    "avatar_url" TEXT,
+    "created_at" TIMESTAMPTZ DEFAULT now(),
+    "updated_at" TIMESTAMPTZ DEFAULT now()
+);
+
+-- Enable Row Level Security for profiles
+ALTER TABLE public."profiles" ENABLE ROW LEVEL SECURITY;
+
+-- Policy: users can select their own profile
+CREATE POLICY "Allow select for owner" ON public."profiles"
+    FOR SELECT
+    TO authenticated
+    USING (auth.uid() = "UserId");
+
+-- Policy: users can insert their own profile
+CREATE POLICY "Allow insert for owner" ON public."profiles"
+    FOR INSERT
+    TO authenticated
+    WITH CHECK (auth.uid() = "UserId");
+
+-- Policy: users can update their own profile
+CREATE POLICY "Allow update for owner" ON public."profiles"
+    FOR UPDATE
+    TO authenticated
+    USING (auth.uid() = "UserId")
+    WITH CHECK (auth.uid() = "UserId");
+
+-- Policy: users can delete their own profile
+CREATE POLICY "Allow delete for owner" ON public."profiles"
+    FOR DELETE
+    TO authenticated
+    USING (auth.uid() = "UserId");
+
