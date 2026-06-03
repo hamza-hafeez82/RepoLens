@@ -1,5 +1,4 @@
-using System.Collections.Generic;
-using System.Threading.Tasks;
+using System;
 using RepoLens.Models;
 
 namespace RepoLens.Services
@@ -12,5 +11,9 @@ namespace RepoLens.Services
         Task<bool> SaveAnalysisAsync(RepositoryAnalysis analysis, string accessToken);
         Task<List<RepositoryAnalysis>> GetUserAnalysesAsync(string userId, string accessToken);
         Task<RepositoryAnalysis?> GetAnalysisDetailsAsync(string id, string accessToken);
+        // Profile methods
+        Task<Profile?> GetOrCreateProfileAsync(string userId, string displayName, string? avatarUrl = null);
+        Task<Profile?> GetProfileAsync(string userId);
+        Task<bool> UpdateProfileAsync(Profile profile);
     }
 }
