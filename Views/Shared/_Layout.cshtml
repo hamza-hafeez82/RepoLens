@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en" class="h-100">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - RepoLens</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/RepoLens.styles.css" asp-append-version="true" />
+</head>
+<body class="d-flex flex-column h-100">
+
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <!-- Mobile Header (Hidden on Desktop) -->
+        <div class="mobile-header">
+            <div class="d-flex align-items-center gap-2">
+                <div class="sidebar-logo-icon" style="width: 32px; height: 32px; font-size: 1rem; border-radius: 6px;">RL</div>
+                <span class="sidebar-brand-name" style="font-size: 1.15rem;">RepoLens</span>
+            </div>
+            <button class="btn btn-outline-light border-0" id="sidebarToggle" type="button">
+                <i class="bi bi-list fs-3"></i>
+            </button>
+        </div>
+
+        <div class="app-container">
+            <!-- Sidebar Navigation -->
+            <div class="sidebar" id="appSidebar">
+                <div class="sidebar-brand">
+                    <div class="sidebar-logo-icon">RL</div>
+                    <span class="sidebar-brand-name">RepoLens</span>
+                </div>
+                
+                <nav class="sidebar-menu">
+                    <a asp-controller="Dashboard" asp-action="Index" 
+                       class="sidebar-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Dashboard" && ViewContext.RouteData.Values["Action"]?.ToString() == "Index" ? "active" : "")">
+                        <i class="bi bi-grid-1x2-fill"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    
+                    <a asp-controller="Analysis" asp-action="Analyze" 
+                       class="sidebar-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Analysis" && ViewContext.RouteData.Values["Action"]?.ToString() == "Analyze" ? "active" : "")">
+                        <i class="bi bi-search"></i>
+                        <span>Analyze Repository</span>
+                    </a>
+                    
+                    <a asp-controller="Analysis" asp-action="History" 
+                       class="sidebar-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Analysis" && ViewContext.RouteData.Values["Action"]?.ToString() == "History" ? "active" : "")">
+                        <i class="bi bi-clock-history"></i>
+                        <span>History</span>
+                    </a>
+                    
+                    <a asp-controller="Dashboard" asp-action="Profile" 
+                       class="sidebar-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Dashboard" && ViewContext.RouteData.Values["Action"]?.ToString() == "Profile" ? "active" : "")">
+                        <i class="bi bi-person-fill"></i>
+                        <span>Profile</span>
+                    </a>
+                </nav>
+
+                <div class="sidebar-footer">
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <div class="bg-secondary rounded-circle d-flex align-items-center justify-content-center text-white" style="width: 36px; height: 36px; font-weight: 600;">
+                            @((User.Identity?.Name ?? "U")[0].ToString().ToUpper())
+                        </div>
+                        <div class="overflow-hidden">
+                            <h6 class="mb-0 text-truncate text-white" style="font-size: 0.9rem;">@User.Identity?.Name</h6>
+                            <small class="text-secondary text-truncate d-block" style="font-size: 0.75rem;">@User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value</small>
+                        </div>
+                    </div>
+                    <a asp-controller="Auth" asp-action="Logout" class="btn btn-outline-danger w-100 btn-sm">
+                        <i class="bi bi-box-arrow-left me-1"></i> Logout
+                    </a>
+                </div>
+            </div>
+
+            <!-- Main App Content -->
+            <main class="main-content">
+                @RenderBody()
+            </main>
+        </div>
+    }
+    else
+    {
+        <!-- Guest Top Navbar -->
+        <header>
+            <nav class="navbar navbar-expand-lg navbar-dark border-bottom" style="background-color: var(--bg-sidebar); border-color: var(--border-color) !important;">
+                <div class="container py-1">
+                    <a class="navbar-brand d-flex align-items-center gap-2" asp-controller="Home" asp-action="Index">
+                        <div class="sidebar-logo-icon" style="width: 32px; height: 32px; font-size: 1rem; border-radius: 6px;">RL</div>
+                        <span class="sidebar-brand-name" style="font-size: 1.25rem;">RepoLens</span>
+                    </a>
+                    
+                    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#guestNavbar">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                    
+                    <div class="collapse navbar-collapse" id="guestNavbar">
+                        <ul class="navbar-nav ms-auto align-items-lg-center gap-2 mt-3 mt-lg-0">
+                            <li class="nav-item">
+                                <a class="nav-link text-white-50" asp-controller="Home" asp-action="Index">Home</a>
+                            </li>
+                            <li class="nav-item ms-lg-3">
+                                <a class="btn btn-link text-white text-decoration-none px-3" asp-controller="Auth" asp-action="Login">Log In</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="btn btn-purple py-2 px-4" asp-controller="Auth" asp-action="Register">Get Started</a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </nav>
+        </header>
+
+        <main role="main" class="flex-shrink-0">
+            @RenderBody()
+        </main>
+
+        <footer class="footer mt-auto py-4 border-top" style="background-color: var(--bg-sidebar); border-color: var(--border-color) !important;">
+            <div class="container text-center text-md-between d-md-flex align-items-center">
+                <p class="mb-0 text-secondary" style="font-size: 0.9rem;">&copy; @DateTime.UtcNow.Year RepoLens. All rights reserved.</p>
+                <div class="d-flex gap-4 justify-content-center mt-3 mt-md-0">
+                    <span class="text-secondary" style="font-size: 0.9rem;">Built for Developers</span>
+                </div>
+            </div>
+        </footer>
+    }
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <script>
+            // Sidebar Mobile Toggle
+            document.getElementById('sidebarToggle')?.addEventListener('click', function() {
+                document.getElementById('appSidebar')?.classList.toggle('show');
+            });
+            
+            // Close sidebar when clicking main content on mobile
+            document.querySelector('.main-content')?.addEventListener('click', function() {
+                document.getElementById('appSidebar')?.classList.remove('show');
+            });
+        </script>
+    }
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
