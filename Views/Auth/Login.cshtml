@@ -12,6 +12,13 @@
                 <p class="text-secondary small">Log in to analyze and view your repository details.</p>
             </div>
 
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success border-0 small text-white mb-4" style="background-color: rgba(16, 185, 129, 0.15); border-left: 3px solid var(--accent-green) !important;">
+                    <i class="bi bi-check-circle-fill me-2"></i> @TempData["SuccessMessage"]
+                </div>
+            }
+
             @if (!string.IsNullOrEmpty(Model.ErrorMessage))
             {
                 <div class="alert alert-danger border-0 small text-white mb-4" style="background-color: rgba(239, 68, 68, 0.15); border-left: 3px solid var(--accent-red) !important;">
