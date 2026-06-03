@@ -16,7 +16,7 @@
         <!-- Mobile Header (Hidden on Desktop) -->
         <div class="mobile-header">
             <div class="d-flex align-items-center gap-2">
-                <div class="sidebar-logo-icon" style="width: 32px; height: 32px; font-size: 1rem; border-radius: 6px;">RL</div>
+                <img src="/images/logo.png" alt="RepoLens" style="height: 30px; border-radius: 4px;" />
                 <span class="sidebar-brand-name" style="font-size: 1.15rem;">RepoLens</span>
             </div>
             <button class="btn btn-outline-light border-0" id="sidebarToggle" type="button">
@@ -28,7 +28,7 @@
             <!-- Sidebar Navigation -->
             <div class="sidebar" id="appSidebar">
                 <div class="sidebar-brand">
-                    <div class="sidebar-logo-icon">RL</div>
+                    <img src="/images/logo.png" alt="RepoLens" style="height: 32px; border-radius: 4px; margin-right: 0.25rem;" />
                     <span class="sidebar-brand-name">RepoLens</span>
                 </div>
                 
@@ -60,12 +60,20 @@
 
                 <div class="sidebar-footer">
                     <div class="d-flex align-items-center gap-2 mb-3">
+                        @{
+                            var displayName = User.Identity?.Name;
+                            var displayEmail = User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value ?? string.Empty;
+                            var avatarLetter = !string.IsNullOrEmpty(displayName) ? displayName[0].ToString().ToUpper()
+                                              : !string.IsNullOrEmpty(displayEmail) ? displayEmail[0].ToString().ToUpper()
+                                              : "U";
+                            var sidebarLabel = !string.IsNullOrEmpty(displayName) ? displayName : displayEmail;
+                        }
                         <div class="bg-secondary rounded-circle d-flex align-items-center justify-content-center text-white" style="width: 36px; height: 36px; font-weight: 600;">
-                            @((User.Identity?.Name ?? "U")[0].ToString().ToUpper())
+                            @avatarLetter
                         </div>
                         <div class="overflow-hidden">
-                            <h6 class="mb-0 text-truncate text-white" style="font-size: 0.9rem;">@User.Identity?.Name</h6>
-                            <small class="text-secondary text-truncate d-block" style="font-size: 0.75rem;">@User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value</small>
+                            <h6 class="mb-0 text-truncate text-white" style="font-size: 0.9rem;">@sidebarLabel</h6>
+                            <small class="text-secondary text-truncate d-block" style="font-size: 0.75rem;">@displayEmail</small>
                         </div>
                     </div>
                     <a asp-controller="Auth" asp-action="Logout" class="btn btn-outline-danger w-100 btn-sm">
@@ -87,7 +95,7 @@
             <nav class="navbar navbar-expand-lg navbar-dark border-bottom" style="background-color: var(--bg-sidebar); border-color: var(--border-color) !important;">
                 <div class="container py-1">
                     <a class="navbar-brand d-flex align-items-center gap-2" asp-controller="Home" asp-action="Index">
-                        <div class="sidebar-logo-icon" style="width: 32px; height: 32px; font-size: 1rem; border-radius: 6px;">RL</div>
+                        <img src="/images/logo.png" alt="RepoLens" style="height: 32px; border-radius: 4px;" />
                         <span class="sidebar-brand-name" style="font-size: 1.25rem;">RepoLens</span>
                     </a>
                     
