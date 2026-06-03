@@ -1,0 +1,182 @@
+@model RepoLens.Controllers.AnalysisDetailsViewModel
+@{
+    ViewData["Title"] = $"{Model.Metadata.RepoOwner}/{Model.Metadata.RepoName} - Analysis";
+    
+    // Determine difficulty styling
+    var difficultyClass = "badge-difficulty-intermediate";
+    if (Model.Report.LearningDifficulty.Equals("Beginner", StringComparison.OrdinalIgnoreCase))
+    {
+        difficultyClass = "badge-difficulty-beginner";
+    }
+    else if (Model.Report.LearningDifficulty.Equals("Advanced", StringComparison.OrdinalIgnoreCase))
+    {
+        difficultyClass = "badge-difficulty-advanced";
+    }
+}
+
+<div class="container-fluid">
+    <!-- Back to History -->
+    <div class="mb-4">
+        <a asp-controller="Analysis" asp-action="History" class="text-secondary text-decoration-none small d-inline-flex align-items-center gap-1.5 hover-white">
+            <i class="bi bi-arrow-left"></i> Back to History
+        </a>
+    </div>
+
+    <!-- Header Section -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-5 border-bottom pb-4" style="border-color: var(--border-color) !important;">
+        <div>
+            <div class="d-flex align-items-center gap-2.5 mb-1.5">
+                <i class="bi bi-github text-white fs-3"></i>
+                <h2 class="fw-bold text-white mb-0">@Model.Metadata.RepoName</h2>
+            </div>
+            <p class="text-secondary mb-0">
+                Created by <strong>@Model.Metadata.RepoOwner</strong> &bull; Analyzed on @Model.Metadata.CreatedAt.ToLocalTime().ToString("MMMM dd, yyyy")
+            </p>
+        </div>
+        <div>
+            <a href="@Model.Metadata.RepoUrl" target="_blank" class="btn btn-outline-purple d-flex align-items-center gap-2">
+                <i class="bi bi-box-arrow-up-right"></i> View on GitHub
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Main Report Content (Left side) -->
+        <div class="col-lg-8">
+            <div class="d-flex flex-column gap-4">
+                
+                <!-- Project Summary -->
+                <div class="lens-card">
+                    <div class="report-section-title">
+                        <i class="bi bi-file-text-fill"></i> Project Summary
+                    </div>
+                    <p class="text-white-50 lh-lg mb-0" style="font-size: 0.95rem;">
+                        @Model.Report.ProjectSummary
+                    </p>
+                </div>
+
+                <!-- Beginner Friendly Explanation -->
+                <div class="lens-card">
+                    <div class="report-section-title">
+                        <i class="bi bi-lightbulb-fill" style="color: var(--accent-yellow) !important;"></i> Beginner-Friendly Explanation
+                    </div>
+                    <p class="text-white-50 lh-lg mb-0" style="font-size: 0.95rem;">
+                        @Model.Report.BeginnerFriendlyExplanation
+                    </p>
+                </div>
+
+                <!-- Architecture Overview -->
+                <div class="lens-card">
+                    <div class="report-section-title">
+                        <i class="bi bi-diagram-3-fill"></i> Architecture Overview
+                    </div>
+                    <p class="text-white-50 lh-lg mb-0" style="white-space: pre-line; font-size: 0.95rem;">
+                        @Model.Report.ArchitectureOverview
+                    </p>
+                </div>
+
+                <!-- Key Features -->
+                <div class="lens-card">
+                    <div class="report-section-title">
+                        <i class="bi bi-bookmark-star-fill"></i> Key Features
+                    </div>
+                    <ul class="list-unstyled d-flex flex-column gap-3 mb-0">
+                        @foreach (var feature in Model.Report.KeyFeatures)
+                        {
+                            <li class="d-flex align-items-start gap-2.5 text-white-50 small">
+                                <i class="bi bi-patch-check-fill text-purple mt-0.5" style="color: var(--accent-purple-hover);"></i>
+                                <span class="lh-base" style="font-size: 0.93rem;">@feature</span>
+                            </li>
+                        }
+                    </ul>
+                </div>
+
+                <!-- Intended Users -->
+                <div class="lens-card">
+                    <div class="report-section-title">
+                        <i class="bi bi-people-fill"></i> Intended Users
+                    </div>
+                    <p class="text-white-50 lh-lg mb-0" style="font-size: 0.95rem;">
+                        @Model.Report.IntendedUsers
+                    </p>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Sidebar Insights (Right side) -->
+        <div class="col-lg-4">
+            <div class="d-flex flex-column gap-4">
+                
+                <!-- Complexity Card -->
+                <div class="lens-card text-center py-4.5">
+                    <div class="complexity-container">
+                        <div class="complexity-score">@Model.Report.ComplexityScore</div>
+                        <div class="complexity-label">Complexity Score</div>
+                        
+                        <!-- Progress bar representation -->
+                        <div class="w-75 mt-4 bg-dark rounded-pill overflow-hidden border" style="height: 8px; border-color: var(--border-color) !important; background-color: #0E0D1B !important;">
+                            <div class="bg-purple h-100 rounded-pill" 
+                                 style="background: linear-gradient(to right, var(--accent-purple), var(--accent-purple-hover)); width: @(Model.Report.ComplexityScore * 10)%;">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Difficulty Card -->
+                <div class="lens-card text-center py-4">
+                    <div class="small text-secondary fw-semibold text-uppercase mb-3" style="letter-spacing: 1px;">Learning Difficulty</div>
+                    <div>
+                        <span class="@difficultyClass px-4 py-2.5 fs-6" style="border-radius: 8px;">
+                            @Model.Report.LearningDifficulty
+                        </span>
+                    </div>
+                    <p class="text-secondary small mt-3.5 mb-0 px-2">
+                        Suggested codebase entry level based on layout, dependency structure, and design patterns.
+                    </p>
+                </div>
+
+                <!-- Metadata Card -->
+                <div class="lens-card">
+                    <h6 class="fw-bold text-white mb-4 border-bottom pb-2" style="border-color: var(--border-color) !important;">Repository Statistics</h6>
+                    
+                    <div class="d-flex flex-column gap-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="text-secondary small"><i class="bi bi-star-fill text-warning me-1.5"></i> Stars</span>
+                            <span class="text-white fw-medium">@Model.Metadata.Stars.ToString("N0")</span>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="text-secondary small"><i class="bi bi-diagram-2-fill me-1.5 text-info"></i> Forks</span>
+                            <span class="text-white fw-medium">@Model.Metadata.Forks.ToString("N0")</span>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="text-secondary small"><i class="bi bi-code-slash me-1.5 text-success"></i> Primary Language</span>
+                            <span class="text-white fw-medium">@Model.Metadata.PrimaryLanguage</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Technologies Used Card -->
+                <div class="lens-card">
+                    <h6 class="fw-bold text-white mb-3.5 border-bottom pb-2" style="border-color: var(--border-color) !important;">Technologies Used</h6>
+                    <div class="d-flex flex-wrap pt-1">
+                        @foreach (var tech in Model.Report.TechnologiesUsed)
+                        {
+                            <span class="badge-tech">@tech</span>
+                        }
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .hover-white:hover {
+        color: white !important;
+        transition: color 0.15s ease;
+    }
+</style>
