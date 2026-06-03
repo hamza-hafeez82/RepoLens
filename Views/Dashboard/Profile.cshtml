@@ -1,0 +1,61 @@
+@model RepoLens.Models.ProfileViewModel
+@{
+    ViewData["Title"] = "User Profile";
+}
+
+<div class="container-fluid" style="max-width: 800px;">
+    <!-- Page Header -->
+    <div class="mb-5">
+        <h2 class="fw-bold text-white mb-1">Account Profile</h2>
+        <p class="text-secondary mb-0">Manage your account information and authentication credentials.</p>
+    </div>
+
+    <div class="row g-4">
+        <!-- Profile details -->
+        <div class="col-md-8">
+            <div class="lens-card">
+                <h5 class="fw-bold text-white mb-4">Profile Information</h5>
+                
+                <div class="mb-3.5">
+                    <label class="small text-secondary fw-semibold text-uppercase d-block mb-1.5" style="letter-spacing: 0.5px;">Display Name</label>
+                    <div class="p-3 rounded border text-white" style="background-color: var(--bg-main); border-color: var(--border-color) !important; font-weight: 500;">
+                        @Model.Name
+                    </div>
+                </div>
+
+                <div class="mb-3.5 mt-3">
+                    <label class="small text-secondary fw-semibold text-uppercase d-block mb-1.5" style="letter-spacing: 0.5px;">Email Address</label>
+                    <div class="p-3 rounded border text-white" style="background-color: var(--bg-main); border-color: var(--border-color) !important; font-weight: 500;">
+                        @Model.Email
+                    </div>
+                </div>
+
+                <div class="mb-3.5 mt-3">
+                    <label class="small text-secondary fw-semibold text-uppercase d-block mb-1.5" style="letter-spacing: 0.5px;">Supabase User ID</label>
+                    <div class="p-3 rounded border text-white-50 font-monospace" style="background-color: var(--bg-main); border-color: var(--border-color) !important; font-size: 0.85rem;">
+                        @Model.UserId
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Account stats -->
+        <div class="col-md-4">
+            <div class="lens-card h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <h5 class="fw-bold text-white mb-4">Account Usage</h5>
+                    <div class="stat-icon mb-3" style="width: 48px; height: 48px;">
+                        <i class="bi bi-bar-chart-fill"></i>
+                    </div>
+                    <div class="fs-1 fw-bold text-white">@Model.TotalAnalyses</div>
+                    <p class="text-secondary small mt-1 mb-0">Total repositories analyzed since registration.</p>
+                </div>
+                
+                <div class="border-top pt-3 mt-4" style="border-color: var(--border-color) !important;">
+                    <div class="small text-secondary">Authentication provider:</div>
+                    <div class="badge bg-purple mt-2" style="background-color: var(--accent-purple); font-size: 0.75rem;">Supabase Auth</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
