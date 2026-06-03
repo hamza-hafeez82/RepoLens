@@ -1,0 +1,82 @@
+@model List<RepoLens.Models.RepositoryAnalysis>
+@{
+    ViewData["Title"] = "Analysis History";
+}
+
+<div class="container-fluid">
+    <!-- Page Header -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-5">
+        <div>
+            <h2 class="fw-bold text-white mb-1">Analysis History</h2>
+            <p class="text-secondary mb-0">Browse and review all previously generated repository reports.</p>
+        </div>
+        <div>
+            <a asp-controller="Analysis" asp-action="Analyze" class="btn btn-purple d-flex align-items-center gap-2">
+                <i class="bi bi-search"></i> Analyze New
+            </a>
+        </div>
+    </div>
+
+    <!-- History Container -->
+    <div class="lens-card">
+        @if (Model == null || Model.Count == 0)
+        {
+            <div class="text-center py-5">
+                <i class="bi bi-folder2-open fs-1 text-secondary opacity-50 mb-3 d-block"></i>
+                <h5 class="fw-bold text-white mb-1">No analysis records found</h5>
+                <p class="text-secondary small mb-4">Paste a GitHub repository link to generate your first AI report.</p>
+                <a asp-controller="Analysis" asp-action="Analyze" class="btn btn-outline-purple btn-sm">Get Started</a>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-dark table-hover align-middle mb-0" style="--bs-table-bg: transparent; --bs-table-hover-bg: rgba(124, 58, 237, 0.05);">
+                    <thead>
+                        <tr class="text-secondary small border-bottom" style="border-color: var(--border-color) !important;">
+                            <th scope="col" class="ps-3 py-3" style="width: 35%;">Repository</th>
+                            <th scope="col" class="py-3" style="width: 20%;">Primary Language</th>
+                            <th scope="col" class="py-3" style="width: 15%;"><i class="bi bi-star-fill text-warning me-1"></i> Stars</th>
+                            <th scope="col" class="py-3" style="width: 15%;"><i class="bi bi-calendar-event me-1"></i> Date</th>
+                            <th scope="col" class="pe-3 py-3 text-end" style="width: 15%;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr class="border-bottom" style="border-color: var(--border-color) !important; cursor: pointer;" onclick="window.location.href='@Url.Action("Details", new { id = item.Id })'">
+                                <td class="ps-3 py-3">
+                                    <div class="d-flex align-items-center gap-2.5">
+                                        <div class="bg-dark rounded p-2 border border-secondary-subtle d-flex align-items-center justify-content-center" style="width: 36px; height: 36px; background-color: #0E0D1A !important;">
+                                            <i class="bi bi-github text-white fs-5"></i>
+                                        </div>
+                                        <div class="overflow-hidden">
+                                            <div class="fw-bold text-white text-truncate">@item.RepoName</div>
+                                            <small class="text-secondary text-truncate d-block">@item.RepoOwner</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="py-3">
+                                    <span class="badge-tech mb-0 py-1 px-2.5" style="font-size: 0.78rem;">
+                                        @item.PrimaryLanguage
+                                    </span>
+                                </td>
+                                <td class="py-3 text-white-50">
+                                    @item.Stars.ToString("N0")
+                                </td>
+                                <td class="py-3 text-secondary" style="font-size: 0.88rem;">
+                                    @item.CreatedAt.ToLocalTime().ToString("MMM dd, yyyy")
+                                </td>
+                                <td class="pe-3 py-3 text-end" onclick="event.stopPropagation();">
+                                    <a asp-controller="Analysis" asp-action="Details" asp-route-id="@item.Id" class="btn btn-purple btn-sm py-1 px-3">
+                                        View Report
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
