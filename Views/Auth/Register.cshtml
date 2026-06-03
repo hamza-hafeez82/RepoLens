@@ -1,0 +1,58 @@
+@model RepoLens.Models.RegisterViewModel
+@{
+    ViewData["Title"] = "Create Account";
+}
+
+<div class="container py-5 d-flex align-items-center justify-content-center" style="min-height: 80vh;">
+    <div class="w-100" style="max-width: 440px;">
+        <div class="lens-card p-4 p-md-5">
+            <div class="text-center mb-4">
+                <h3 class="fw-bold text-white mb-2">Get Started</h3>
+                <p class="text-secondary small">Analyze repositories and keep track of your history.</p>
+            </div>
+
+            @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+            {
+                <div class="alert alert-danger border-0 small text-white mb-4" style="background-color: rgba(239, 68, 68, 0.15); border-left: 3px solid var(--accent-red) !important;">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i> @Model.ErrorMessage
+                </div>
+            }
+
+            <form asp-controller="Auth" asp-action="Register" method="post">
+                @Html.AntiForgeryToken()
+                
+                <div class="mb-3">
+                    <label asp-for="Name" class="form-label small text-secondary fw-semibold text-uppercase" style="letter-spacing: 0.5px;">Full Name</label>
+                    <input asp-for="Name" type="text" class="form-control form-control-dark" placeholder="John Doe" required autocomplete="name" />
+                    <span asp-validation-for="Name" class="text-danger small mt-1 d-block"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label small text-secondary fw-semibold text-uppercase" style="letter-spacing: 0.5px;">Email Address</label>
+                    <input asp-for="Email" type="email" class="form-control form-control-dark" placeholder="you@example.com" required autocomplete="email" />
+                    <span asp-validation-for="Email" class="text-danger small mt-1 d-block"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="Password" class="form-label small text-secondary fw-semibold text-uppercase" style="letter-spacing: 0.5px;">Password</label>
+                    <input asp-for="Password" type="password" class="form-control form-control-dark" placeholder="••••••••" required autocomplete="new-password" />
+                    <span asp-validation-for="Password" class="text-danger small mt-1 d-block"></span>
+                    <small class="text-secondary mt-1 d-block" style="font-size: 0.75rem;">Must be at least 6 characters.</small>
+                </div>
+
+                <button type="submit" class="btn btn-purple w-100 py-2.5 mb-3">
+                    Create Account
+                </button>
+            </form>
+
+            <div class="text-center mt-3">
+                <span class="text-secondary small">Already have an account?</span>
+                <a asp-controller="Auth" asp-action="Login" class="text-purple small ms-1 text-decoration-none" style="color: #A78BFA; font-weight: 500;">Log in</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
