@@ -1,0 +1,136 @@
+@model RepoLens.Models.DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="container-fluid">
+    <!-- Header Section -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-5">
+        <div>
+            <h2 class="fw-bold text-white mb-1">Welcome back, @Model.UserName!</h2>
+            <p class="text-secondary mb-0">Monitor repository insights and generate architectural analysis.</p>
+        </div>
+        <div>
+            <a asp-controller="Analysis" asp-action="Analyze" class="btn btn-purple d-flex align-items-center gap-2">
+                <i class="bi bi-search"></i> New Analysis
+            </a>
+        </div>
+    </div>
+
+    <!-- Quick Stats Row -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-6 col-lg-4">
+            <div class="lens-card stat-card">
+                <div class="stat-icon">
+                    <i class="bi bi-cpu-fill"></i>
+                </div>
+                <div>
+                    <h3 class="fw-bold text-white mb-0">@Model.TotalAnalyses</h3>
+                    <small class="text-secondary text-uppercase fw-semibold" style="letter-spacing: 0.5px; font-size: 0.75rem;">Total Analyses</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="lens-card stat-card">
+                <div class="stat-icon" style="background-color: rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.2); color: var(--accent-green);">
+                    <i class="bi bi-code-slash"></i>
+                </div>
+                <div>
+                    <h3 class="fw-bold text-white mb-0 text-truncate" style="max-width: 180px;">@Model.MostAnalyzedLanguage</h3>
+                    <small class="text-secondary text-uppercase fw-semibold" style="letter-spacing: 0.5px; font-size: 0.75rem;">Top Language</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-12 col-lg-4">
+            <div class="lens-card stat-card">
+                <div class="stat-icon" style="background-color: rgba(245, 158, 11, 0.1); border-color: rgba(245, 158, 11, 0.2); color: var(--accent-yellow);">
+                    <i class="bi bi-stars"></i>
+                </div>
+                <div>
+                    <h3 class="fw-bold text-white mb-0">OpenAI</h3>
+                    <small class="text-secondary text-uppercase fw-semibold" style="letter-spacing: 0.5px; font-size: 0.75rem;">Analysis Engine</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Direct Quick Analyze Card -->
+        <div class="col-lg-6">
+            <div class="lens-card h-100">
+                <div class="d-flex align-items-center gap-2.5 mb-4">
+                    <i class="bi bi-search text-white fs-4"></i>
+                    <h5 class="fw-bold text-white mb-0">Quick Analyze</h5>
+                </div>
+                
+                <p class="text-secondary small mb-4" style="line-height: 1.6;">
+                    Analyze any public GitHub repository instantly. Just paste the full repository URL (e.g. <code>https://github.com/facebook/react</code>) below.
+                </p>
+
+                <form asp-controller="Analysis" asp-action="Analyze" method="get">
+                    <div class="mb-4">
+                        <input name="repoUrl" type="url" class="form-control form-control-dark" placeholder="https://github.com/owner/repo" required />
+                    </div>
+                    
+                    <button type="submit" class="btn btn-purple w-100 py-2.5">
+                        <i class="bi bi-search me-1"></i> Proceed to Analysis
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Recent Analyses Section -->
+        <div class="col-lg-6">
+            <div class="lens-card h-100">
+                <h5 class="fw-bold text-white mb-4">Recent Analyses</h5>
+
+                @if (Model.RecentAnalyses.Count == 0)
+                {
+                    <div class="text-center py-5">
+                        <i class="bi bi-folder2-open fs-1 text-secondary opacity-50 mb-3 d-block"></i>
+                        <p class="text-secondary small mb-0">No analyses generated yet. Get started by entering a URL!</p>
+                    </div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-dark table-borderless align-middle mb-0" style="--bs-table-bg: transparent;">
+                            <thead>
+                                <tr class="text-secondary small border-bottom" style="border-color: var(--border-color) !important;">
+                                    <th scope="col" class="ps-0 py-3">Repository</th>
+                                    <th scope="col" class="py-3">Language</th>
+                                    <th scope="col" class="pe-0 py-3 text-end">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.RecentAnalyses)
+                                {
+                                    <tr class="border-bottom" style="border-color: var(--border-color) !important;">
+                                        <td class="ps-0 py-3">
+                                            <div class="d-flex align-items-center gap-2">
+                                                <i class="bi bi-github text-white-50"></i>
+                                                <div class="fw-semibold text-white text-truncate" style="max-width: 180px;">
+                                                    @item.RepoOwner/@item.RepoName
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="py-3">
+                                            <span class="badge-tech mb-0 py-1 px-2" style="font-size: 0.75rem;">@item.PrimaryLanguage</span>
+                                        </td>
+                                        <td class="pe-0 py-3 text-end">
+                                            <a asp-controller="Analysis" asp-action="Details" asp-route-id="@item.Id" class="btn btn-outline-purple btn-sm py-1 px-2.5" style="font-size: 0.8rem;">
+                                                View
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
